@@ -1,0 +1,11 @@
+---
+/** "proyecto alma", set letter by letter so the hero can drift the glyphs apart. */
+interface Props {
+  class?: string;
+  text?: string;
+}
+const { class: className, text = 'proyecto alma' } = Astro.props;
+const letters = [...text];
+---
+
+<span class:list={['wm', className]} aria-hidden="true">{letters.map((c) => <span class:list={['wm__g', { 'wm__sp': c === ' ' }]}>{c === ' ' ? ' ' : c}</span>)}</span>

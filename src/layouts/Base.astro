@@ -4,26 +4,44 @@ import '@fontsource/averia-serif-libre/latin-300-italic.css';
 import '@fontsource/averia-serif-libre/latin-400.css';
 import '../styles/global.css';
 import Mark from '../components/Mark.astro';
+import Wordmark from '../components/Wordmark.astro';
 import Socials from '../components/Socials.astro';
 import { site } from '../data/site';
+import { copy, routes, substack, langs, type Lang, type Page } from '../data/i18n';
 
 interface Props {
   title?: string;
+  lang?: Lang;
+  page?: Page;
 }
 
-const { title } = Astro.props;
+const { title, lang = 'es', page = 'home' } = Astro.props;
+const t = copy[lang];
 const pageTitle = title ? `${title} · ${site.title}` : site.title;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+
+const links = [
+  { href: routes.home[lang], label: t.menu.home, key: 'home' },
+  { href: routes.manifesto[lang], label: t.menu.manifesto, key: 'manifesto' },
+  { href: routes.about[lang], label: t.menu.about, key: 'about' },
+  { href: routes.work[lang], label: t.menu.work, key: 'work' },
+  { href: substack, label: t.menu.essays, key: 'essays', external: true },
+  { href: `${routes.home[lang]}#apoyar`, label: t.menu.donate, key: 'donate' },
+  { href: `mailto:${site.email}`, label: t.menu.contact, key: 'contact' },
+];
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={t.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={site.description} />
+    <meta name="description" content={t.description} />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={site.description} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_AR' : 'en_US'} />
+    {langs.map((l) => <link rel="alternate" hreflang={l} href={routes[page][l]} />)}
     <meta name="theme-color" content="#141d28" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
@@ -31,35 +49,42 @@ const pageTitle = title ? `${title} · ${site.title}` : site.title;
   </head>
   <body>
     <header class="top">
-      <a href="/" aria-label="alma project, inicio">
-        <Mark name="wordmark" class="top__word" />
-        <Mark name="logo" class="top__logo" />
+      <a class="top__home" href={routes.home[lang]} aria-label={t.ui.homeLabel}>
+        <Wordmark class="top__word" text={t.wordmark} />
       </a>
-      <nav aria-label="Principal">
-        <a href="/manifiesto/">Manifiesto</a>
-        <a href="/#galeria">Galería</a>
-        <a class="top__cta" href="/#apoyar">Apoyar</a>
-      </nav>
-      <button class="burger" type="button" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
-        <span></span><span></span><span></span>
-      </button>
+      <div class="top__tools">
+        <a class="lang" href={routes[page][other]} hreflang={other} lang={other} aria-label={t.ui.switchTo}>
+          <span class:list={[{ 'is-on': lang === 'es' }]}>ES</span><span aria-hidden="true">/</span><span class:list={[{ 'is-on': lang === 'en' }]}>EN</span>
+        </a>
+        <button class="burger" type="button" aria-label={t.ui.openMenu} aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </header>
 
-    <dialog class="sheet" id="menu" aria-label="Menú" data-menu>
+    <dialog class="sheet" id="menu" aria-label={t.ui.menu} data-menu>
       <div class="sheet__top">
-        <a href="/" aria-label="alma project, inicio"><Mark name="logo" /></a>
-        <button class="burger burger--close" type="button" aria-label="Cerrar menú" data-menu-close>
+        <a href={routes.home[lang]} aria-label={t.ui.homeLabel}><Mark name="logo" /></a>
+        <button class="burger burger--close" type="button" aria-label={t.ui.closeMenu} data-menu-close>
           <span></span><span></span>
         </button>
       </div>
-      <nav aria-label="Móvil">
-        <a href="/manifiesto/">Manifiesto</a>
-        <a href="/#galeria">Galería</a>
-        <a href="/#apoyar">Apoyar</a>
+      <nav aria-label={t.ui.menu}>
+        {
+          links.map((l) => (
+            <a
+              href={l.href}
+              aria-current={l.key === page ? 'page' : undefined}
+              target={l.external ? '_blank' : undefined}
+              rel={l.external ? 'noopener' : undefined}
+            >
+              {l.label}{l.external && <span class="ext" aria-hidden="true"> ↗</span>}
+            </a>
+          ))
+        }
       </nav>
       <div class="sheet__end">
         <Mark name="flourish" />
-        <a href={`mailto:${site.email}`}>{site.email}</a>
       </div>
     </dialog>
 

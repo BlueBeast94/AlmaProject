@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { copy, type Lang } from '../data/i18n';
+
+const { lang = 'es' } = Astro.props as { lang?: Lang };
+const t = copy[lang].work;
+---
+
+<Base title={t.title} lang={lang} page="work">
+  <article class="letter work">
+    <h1 class="label">{t.title}</h1>
+    <ul>
+      <li class="work__events">
+        <p>{t.events}</p>
+        <span class="term" data-term>
+          <button type="button" aria-expanded="false" aria-describedby="entremes-tip">{t.term}</button>
+          <span class="term__tip" id="entremes-tip" role="tooltip"><span>{t.termText}</span></span>
+        </span>
+      </li>
+      {t.items.map((item) => <li><p>{item}</p></li>)}
+    </ul>
+  </article>
+</Base>

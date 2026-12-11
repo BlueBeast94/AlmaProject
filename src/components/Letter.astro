@@ -1,0 +1,17 @@
+---
+/** Manifesto page body, in either language. */
+import Base from '../layouts/Base.astro';
+import { copy, type Lang } from '../data/i18n';
+
+const { lang = 'es' } = Astro.props as { lang?: Lang };
+const m = copy[lang].manifesto;
+const [first, ...rest] = m.paragraphs;
+---
+
+<Base title={m.title} lang={lang} page="manifesto">
+  <article class="letter">
+    <h1 class="label">{m.title}</h1>
+    <p class="letter__first">{first}</p>
+    {rest.map((p) => <p>{p}</p>)}
+  </article>
+</Base>

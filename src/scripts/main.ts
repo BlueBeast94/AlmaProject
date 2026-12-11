@@ -6,9 +6,9 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /* Hero: the letters drift apart, the sentence arrives, then the doors open. */
 const open = document.querySelector<HTMLElement>('[data-open]');
 if (open) {
-  open.querySelectorAll('.open__name path').forEach((glyph, i) => {
-    (glyph as SVGPathElement).style.setProperty('--g', String(i));
-    (glyph as SVGPathElement).style.setProperty('--s', i % 2 ? '1' : '-1');
+  open.querySelectorAll('.open__name .wm__g').forEach((glyph, i) => {
+    (glyph as HTMLElement).style.setProperty('--g', String(i));
+    (glyph as HTMLElement).style.setProperty('--s', i % 2 ? '1' : '-1');
   });
 }
 if (open && !still) {
@@ -74,13 +74,34 @@ rooms.forEach((room) => {
   });
 });
 
-/* Mobile menu. <dialog> supplies the focus trap, Esc and the inert page behind it. */
+/* Menu, on every screen. <dialog> supplies the focus trap, Esc and the inert page behind it. */
 const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
 if (menu) {
   document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
   menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
   menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => menu.close()));
-  matchMedia('(min-width: 761px)').addEventListener('change', () => menu.close());
+}
+
+/* The entremés definition: shows on hover and focus (CSS); a tap or click holds it open. */
+const terms = [...document.querySelectorAll<HTMLElement>('[data-term]')];
+const closeTerms = () =>
+  terms.forEach((t) => {
+    t.classList.remove('is-open');
+    t.querySelector('button')?.setAttribute('aria-expanded', 'false');
+  });
+terms.forEach((term) => {
+  const button = term.querySelector('button')!;
+  button.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = term.classList.contains('is-open');
+    closeTerms();
+    term.classList.toggle('is-open', !wasOpen);
+    button.setAttribute('aria-expanded', String(!wasOpen));
+  });
+});
+if (terms.length) {
+  document.addEventListener('click', closeTerms);
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && closeTerms());
 }
 
 /* Carousel: native swipe and snapping, with arrows, keys and mouse drag on top. */

@@ -1,0 +1,121 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Mark from './Mark.astro';
+import Wordmark from './Wordmark.astro';
+import Carousel from './Carousel.astro';
+import entremes from '../assets/photos/entremes-004.jpg';
+import bandeja from '../assets/photos/bandeja.jpg';
+import arte from '../assets/gallery/03-vino-y-flores.jpg';
+import libertad from '../assets/gallery/06-noche-en-el-patio.jpg';
+import mercado from '../assets/gallery/08-dulces-con-banderas-argentinas.jpg';
+import accion from '../assets/gallery/11-brindis-con-bengalas.jpg';
+import { hero, site } from '../data/site';
+import { copy, type Lang } from '../data/i18n';
+
+const { lang = 'es' } = Astro.props as { lang?: Lang };
+const t = copy[lang];
+
+const webp = (src: ImageMetadata, widths?: number[]) =>
+  getImage({ src, format: 'webp', quality: 80, ...(widths ? { widths } : {}) });
+const entremesImg = await webp(entremes);
+const bandejaImg = await webp(bandeja);
+
+/* The four panels spell the name. Real photos from our entremeses. `pos` keeps the subject in frame. */
+const roomPhotos = [
+  { file: arte, pos: '50% 48%' },
+  { file: libertad, pos: '50% 40%' },
+  { file: mercado, pos: '50% 55%' },
+  { file: accion, pos: '55% 45%' },
+];
+const rooms = await Promise.all(
+  roomPhotos.map(async (p, i) => {
+    const widths = [900, 1400, 2000].filter((w) => w < p.file.width).concat(Math.min(p.file.width, 2400));
+    const img = await webp(p.file, widths);
+    return { ...t.home.rooms[i], src: img.src, srcset: img.srcSet.attribute, pos: p.pos, width: p.file.width, height: p.file.height };
+  }),
+);
+---
+
+<Base lang={lang} page="home">
+  <section class="open" data-open>
+    <div class="open__stage">
+      <div class="open__door" aria-hidden="true">
+        <img
+          src={`https://images.unsplash.com/${hero.photo}?auto=format&fit=crop&q=74&w=1600&h=1000`}
+          srcset={[900, 1600, 2400].map((w) => `https://images.unsplash.com/${hero.photo}?auto=format&fit=crop&q=74&w=${w}&h=${Math.round(w / 1.6)} ${w}w`).join(', ')}
+          sizes="100vw"
+          alt=""
+          width="1600"
+          height="1000"
+        />
+      </div>
+      <Mark name="flourish" class="open__up" />
+      <h1 class="open__name"><span class="sr">{t.wordmark}</span><Wordmark text={t.wordmark} /></h1>
+      <p class="open__line" set:html={t.home.line} />
+      <Mark name="flourish" class="open__down" />
+      <p class="label open__cue">Arte · Libertad · Mercado · Acción</p>
+    </div>
+  </section>
+
+  <section class="rooms" aria-label="Arte, Libertad, Mercado, Acción" data-rooms>
+    {
+      rooms.map((room, i) => (
+        <button class:list={['room', { 'is-open': i === 0 }]} type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+          <img
+            src={room.src}
+            srcset={room.srcset}
+            sizes="(max-width: 760px) 100vw, 64vw"
+            alt={room.alt}
+            width={room.width}
+            height={room.height}
+            loading="lazy"
+            style={`object-position:${room.pos}`}
+          />
+          <span class="room__text">
+            <span class="room__word">{room.letter}<span class="room__rest">{room.rest}</span></span>
+            <span class="room__line">{room.line}</span>
+          </span>
+        </button>
+      ))
+    }
+  </section>
+
+  <section class="method">
+    <ol>
+      {
+        t.home.method.map((m) => (
+          <li data-in>
+            <h2>{m.word}</h2>
+            <p>{m.line}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <Carousel lang={lang} />
+
+  <section class="moment">
+    <div class="moment__photo" data-in>
+      <img src={entremesImg.src} alt={t.home.moment.alt} width={entremes.width} height={entremes.height} loading="lazy" />
+    </div>
+    <div data-in>
+      <h2>{t.home.moment.title}</h2>
+      <p><em>{t.home.moment.line}</em></p>
+      <p class="label">{t.home.moment.soon}</p>
+    </div>
+  </section>
+
+  <section class="circle" id="apoyar">
+    <div class="circle__tray" data-in>
+      <img src={bandejaImg.src} alt={t.home.circle.alt} width={bandeja.width} height={bandeja.height} loading="lazy" />
+      <div class="circle__card" aria-hidden="true"><Mark name="monogram" /></div>
+    </div>
+    <div class="circle__text" data-in>
+      <p class="label">{t.home.circle.label}</p>
+      <h2 set:html={t.home.circle.title} />
+      <a class="action" href={`mailto:${site.email}?subject=${encodeURIComponent(t.home.circle.mailSubject)}`}>{t.home.circle.cta}</a>
+    </div>
+  </section>
+</Base>

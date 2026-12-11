@@ -2,6 +2,10 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import { gallery } from '../data/site';
+import { copy, type Lang } from '../data/i18n';
+
+const { lang = 'es' } = Astro.props as { lang?: Lang };
+const ui = copy[lang].ui;
 
 interface Slide {
   name: string;
@@ -59,11 +63,11 @@ const slides = fromFolder.length > 0 ? fromFolder : placeholders;
 const sizesFor = (s: Slide) => (s.height > s.width ? '(max-width: 760px) 84vw, 34vw' : '(max-width: 760px) 84vw, 66vw');
 ---
 
-<section class="gallery" id="galeria" aria-roledescription="carrusel" aria-label="Galería" data-carousel>
-  <div class="gallery__track" tabindex="0" aria-label="Fotografías. Usá las flechas para moverte." data-track>
+<section class="gallery" id="galeria" aria-roledescription={ui.carousel} aria-label={ui.gallery} data-carousel>
+  <div class="gallery__track" tabindex="0" aria-label={ui.galleryTrack} data-track>
     {
       slides.map((s, i) => (
-        <figure class="slide" role="group" aria-label={`${i + 1} de ${slides.length}`}>
+        <figure class="slide" role="group" aria-label={`${i + 1} ${ui.ofN} ${slides.length}`}>
           {s.video ? (
             <video src={s.video} poster={s.poster} width={s.width} height={s.height} muted loop playsinline preload="none" aria-label={s.alt} />
           ) : (
@@ -74,11 +78,11 @@ const sizesFor = (s: Slide) => (s.height > s.width ? '(max-width: 760px) 84vw, 3
     }
   </div>
   <div class="gallery__bar">
-    <button class="arrow" type="button" aria-label="Foto anterior" data-prev>
+    <button class="arrow" type="button" aria-label={ui.prev} data-prev>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
     </button>
     <p class="label" aria-live="polite" data-count>1 / {slides.length}</p>
-    <button class="arrow" type="button" aria-label="Foto siguiente" data-next>
+    <button class="arrow" type="button" aria-label={ui.next} data-next>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
     </button>
   </div>

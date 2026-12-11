@@ -1,0 +1,46 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Mark from './Mark.astro';
+import { people } from '../data/site';
+import { copy, type Lang } from '../data/i18n';
+
+const { lang = 'es' } = Astro.props as { lang?: Lang };
+const t = copy[lang].about;
+const [first, ...rest] = t.paragraphs;
+
+/* Team photos live in src/assets/team/. */
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/team/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const team = await Promise.all(
+  people.map(async (p) => {
+    const file = p.photo ? files[`/src/assets/team/${p.photo}`]?.default : undefined;
+    const img = file ? await getImage({ src: file, width: 720, format: 'webp', quality: 80 }) : undefined;
+    return { name: p.name, text: p[lang], src: img?.src, width: img?.options.width, height: img?.options.height };
+  }),
+);
+---
+
+<Base title={t.title} lang={lang} page="about">
+  <article class="letter">
+    <h1 class="label">{t.title}</h1>
+    <p class="letter__first">{first}</p>
+    {rest.map((p) => <p>{p}</p>)}
+  </article>
+
+  <section class="team" aria-label={t.teamLabel}>
+    <p class="label">{t.teamLabel}</p>
+    <ul>
+      {
+        team.map((p) => (
+          <li data-in>
+            <div class="team__photo">
+              {p.src ? <img src={p.src} alt={p.name} width={p.width} height={p.height} loading="lazy" /> : <><Mark name="monogram" /><span class="label">{t.photoSoon}</span></>}
+            </div>
+            <h2>{p.name}</h2>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
