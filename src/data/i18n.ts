@@ -44,9 +44,6 @@ const es = {
     contact: 'Get in touch',
   },
   home: {
-    where: 'Argentina · Francia · Estados Unidos',
-    readManifesto: 'Leer el manifiesto',
-    seeAll: 'Ver todo',
     line: 'Una invitación a mirar la <em>libertad</em> desde nuevas perspectivas.',
     rooms: [
       { letter: 'A', rest: 'rte', line: 'La belleza también es un argumento.', alt: 'Copas, una botella de vino y flores sobre la mesa de un entremés.' },
@@ -140,9 +137,6 @@ const en: typeof es = {
     contact: 'Get in touch',
   },
   home: {
-    where: 'Argentina · France · United States',
-    readManifesto: 'Read the manifesto',
-    seeAll: 'See all',
     line: 'An invitation to look at <em>freedom</em> from new perspectives.',
     rooms: [
       { letter: 'A', rest: 'rt', line: 'Beauty is also an argument.', alt: 'Glasses, a bottle of wine and flowers on the table of an entremés.' },

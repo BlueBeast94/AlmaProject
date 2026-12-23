@@ -2,52 +2,87 @@
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Mark from './Mark.astro';
+import Wordmark from './Wordmark.astro';
 import Carousel from './Carousel.astro';
 import entremes from '../assets/photos/entremes-004.jpg';
 import bandeja from '../assets/photos/bandeja.jpg';
-import hero from '../assets/gallery/04-conversacion-en-la-mesa.jpg';
 import arte from '../assets/gallery/03-vino-y-flores.jpg';
 import libertad from '../assets/gallery/06-noche-en-el-patio.jpg';
 import mercado from '../assets/gallery/08-dulces-con-banderas-argentinas.jpg';
 import accion from '../assets/gallery/11-brindis-con-bengalas.jpg';
+import fondo from '../assets/photos/newFondo.jpeg';
 import { site } from '../data/site';
-import { copy, routes, type Lang } from '../data/i18n';
+import { copy, type Lang } from '../data/i18n';
 
 const { lang = 'es' } = Astro.props as { lang?: Lang };
 const t = copy[lang];
 
-const webp = (src: ImageMetadata, width: number) => getImage({ src, width, format: 'webp', quality: 78 });
-const heroImg = await webp(hero, 2200);
-const entremesImg = await webp(entremes, 736);
-const bandejaImg = await webp(bandeja, 736);
+const webp = (src: ImageMetadata, widths?: number[]) =>
+  getImage({ src, format: 'webp', quality: 80, ...(widths ? { widths } : {}) });
+const fondoSizes = [900, 1600].filter((w) => w < fondo.width).concat(fondo.width);
+const fondoImg = await getImage({ src: fondo, width: fondoSizes[fondoSizes.length - 1], format: 'webp', quality: 82 });
+const fondoSet = (await Promise.all(fondoSizes.map(async (w) => `${(await getImage({ src: fondo, width: w, format: 'webp', quality: 82 })).src} ${w}w`))).join(', ');
+const entremesImg = await webp(entremes);
+const bandejaImg = await webp(bandeja);
 
-/* The four letters: real photos from our entremeses. */
-const letters = await Promise.all(
-  [arte, libertad, mercado, accion].map(async (file, i) => {
-    const img = await webp(file, 700);
-    return { ...t.home.rooms[i], src: img.src, w: img.options.width, h: img.options.height };
+/* The four panels spell the name. Real photos from our entremeses. `pos` keeps the subject in frame. */
+const roomPhotos = [
+  { file: arte, pos: '50% 48%' },
+  { file: libertad, pos: '50% 40%' },
+  { file: mercado, pos: '50% 55%' },
+  { file: accion, pos: '55% 45%' },
+];
+const rooms = await Promise.all(
+  roomPhotos.map(async (p, i) => {
+    const widths = [900, 1400, 2000].filter((w) => w < p.file.width).concat(Math.min(p.file.width, 2400));
+    const img = await webp(p.file, widths);
+    return { ...t.home.rooms[i], src: img.src, srcset: img.srcSet.attribute, pos: p.pos, width: p.file.width, height: p.file.height };
   }),
 );
 ---
 
 <Base lang={lang} page="home">
-  <section class="hero">
-    <div class="hero__photo" aria-hidden="true">
-      <img src={heroImg.src} alt="" width={heroImg.options.width} height={heroImg.options.height} fetchpriority="high" />
+  <section class="open" data-open>
+    <div class="open__stage">
+      <div class="open__door" aria-hidden="true">
+        <img src={fondoImg.src} srcset={fondoSet} sizes="100vw" alt="" width={fondo.width} height={fondo.height} />
+      </div>
+      <Mark name="flourish" class="open__up" />
+      <h1 class="open__name"><span class="sr">{t.wordmark}</span><Wordmark text={t.wordmark} /></h1>
+      <p class="open__line" set:html={t.home.line} />
+      <Mark name="flourish" class="open__down" />
+      <p class="label open__cue">Arte · Libertad · Mercado · Acción</p>
     </div>
-    <h1 class="hero__text"><span class="display" set:html={t.home.line} /></h1>
-    <a class="pill hero__cta" href={`mailto:${site.email}`}>{t.menu.contact}</a>
-    <p class="label hero__corner hero__corner--l">Arte · Libertad<br />Mercado · Acción</p>
-    <p class="label hero__corner hero__corner--r">{t.home.where}</p>
   </section>
 
-  <section class="statement">
-    <p class="lead" data-in>{t.manifesto.paragraphs[0]}</p>
-    <a class="under" href={routes.manifesto[lang]} data-in>{t.home.readManifesto} →</a>
-    <ol class="method" data-in>
+  <section class="rooms" aria-label="Arte, Libertad, Mercado, Acción" data-rooms>
+    {
+      rooms.map((room, i) => (
+        <button class:list={['room', { 'is-open': i === 0 }]} type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+          <img
+            src={room.src}
+            srcset={room.srcset}
+            sizes="(max-width: 760px) 100vw, 64vw"
+            alt={room.alt}
+            width={room.width}
+            height={room.height}
+            loading="lazy"
+            style={`object-position:${room.pos}`}
+          />
+          <span class="room__text">
+            <span class="room__word">{room.letter}<span class="room__rest">{room.rest}</span></span>
+            <span class="room__line">{room.line}</span>
+          </span>
+        </button>
+      ))
+    }
+  </section>
+
+  <section class="method">
+    <ol>
       {
         t.home.method.map((m) => (
-          <li>
+          <li data-in>
             <h2>{m.word}</h2>
             <p>{m.line}</p>
           </li>
@@ -56,44 +91,9 @@ const letters = await Promise.all(
     </ol>
   </section>
 
-  <section class="stone" aria-label="Arte, Libertad, Mercado, Acción">
-    <div class="stone__head"><p class="label">(Arte · Libertad · Mercado · Acción)</p></div>
-    <ul class="rows">
-      {
-        letters.map((l, i) => (
-          <li data-in>
-            <p class="label">(0{i + 1})</p>
-            <h2>{l.letter}<span>{l.rest}</span></h2>
-            <p>{l.line}</p>
-            <div class="rows__photo"><img src={l.src} alt={l.alt} width={l.w} height={l.h} loading="lazy" /></div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
   <Carousel lang={lang} />
 
-  <section class="paper" aria-label={t.work.title}>
-    <ul class="index">
-      <li data-in>
-        <p class="label">(01)</p>
-        <h2>{t.work.events}</h2>
-        <p>{t.work.termText}</p>
-      </li>
-      {
-        t.work.items.map((item, i) => (
-          <li data-in>
-            <p class="label">(0{i + 2})</p>
-            <h2>{item}</h2>
-          </li>
-        ))
-      }
-    </ul>
-    <a class="under index__more" href={routes.work[lang]}>{t.home.seeAll} →</a>
-  </section>
-
-  <section class="moment paper" style="background: var(--stone)">
+  <section class="moment">
     <div class="moment__photo" data-in>
       <img src={entremesImg.src} alt={t.home.moment.alt} width={entremes.width} height={entremes.height} loading="lazy" />
     </div>
@@ -112,7 +112,7 @@ const letters = await Promise.all(
     <div class="circle__text" data-in>
       <p class="label">{t.home.circle.label}</p>
       <h2 set:html={t.home.circle.title} />
-      <a class="pill pill--light" href={`mailto:${site.email}?subject=${encodeURIComponent(t.home.circle.mailSubject)}`}>{t.home.circle.cta}</a>
+      <a class="action" href={`mailto:${site.email}?subject=${encodeURIComponent(t.home.circle.mailSubject)}`}>{t.home.circle.cta}</a>
     </div>
   </section>
 </Base>

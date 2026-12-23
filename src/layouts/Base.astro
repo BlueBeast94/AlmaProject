@@ -1,13 +1,11 @@
 ---
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
-import '@fontsource-variable/geist-mono';
+import '@fontsource/averia-serif-libre/latin-300.css';
+import '@fontsource/averia-serif-libre/latin-300-italic.css';
+import '@fontsource/averia-serif-libre/latin-400.css';
 import '../styles/global.css';
-import { getImage } from 'astro:assets';
 import Mark from '../components/Mark.astro';
 import Wordmark from '../components/Wordmark.astro';
 import Socials from '../components/Socials.astro';
-import closing from '../assets/gallery/10-tortas-sobre-la-mesa.jpg';
 import { site } from '../data/site';
 import { copy, routes, substack, langs, type Lang, type Page } from '../data/i18n';
 
@@ -21,7 +19,6 @@ const { title, lang = 'es', page = 'home' } = Astro.props;
 const t = copy[lang];
 const pageTitle = title ? `${title} · ${site.title}` : site.title;
 const other: Lang = lang === 'es' ? 'en' : 'es';
-const closingImg = await getImage({ src: closing, width: 1800, format: 'webp', quality: 72 });
 
 const links = [
   { href: routes.home[lang], label: t.menu.home, key: 'home' },
@@ -45,24 +42,24 @@ const links = [
     <meta property="og:description" content={t.description} />
     <meta property="og:locale" content={lang === 'es' ? 'es_AR' : 'en_US'} />
     {langs.map((l) => <link rel="alternate" hreflang={l} href={routes[page][l]} />)}
-    <meta name="theme-color" content="#101012" />
+    <meta name="theme-color" content="#141d28" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <header class="top">
-      <div class="top__bar">
+      <a class="top__home" href={routes.home[lang]} aria-label={t.ui.homeLabel}>
+        <Wordmark class="top__word" text={t.wordmark} />
+      </a>
+      <div class="top__tools">
+        <a class="lang" href={routes[page][other]} hreflang={other} lang={other} aria-label={t.ui.switchTo}>
+          <span class:list={[{ 'is-on': lang === 'es' }]}>ES</span><span aria-hidden="true">/</span><span class:list={[{ 'is-on': lang === 'en' }]}>EN</span>
+        </a>
         <button class="burger" type="button" aria-label={t.ui.openMenu} aria-haspopup="dialog" aria-controls="menu" data-menu-open>
           <span></span><span></span><span></span>
         </button>
-        <a class="top__home" href={routes.home[lang]} aria-label={t.ui.homeLabel}>
-          <Wordmark class="top__word" text={t.wordmark} />
-        </a>
-        <a class="pill pill--light top__cta" href={substack} target="_blank" rel="noopener">{t.menu.essays} ↗</a>
       </div>
-      <a class="top__lang" href={routes[page][other]} hreflang={other} lang={other} aria-label={t.ui.switchTo}>
-        <span class:list={[{ 'is-on': lang === 'es' }]}>ES</span><span aria-hidden="true">/</span><span class:list={[{ 'is-on': lang === 'en' }]}>EN</span>
-      </a>
     </header>
 
     <dialog class="sheet" id="menu" aria-label={t.ui.menu} data-menu>
@@ -88,20 +85,14 @@ const links = [
       </nav>
       <div class="sheet__end">
         <Mark name="flourish" />
-        <Socials />
       </div>
     </dialog>
 
     <main><slot /></main>
 
     <footer class="end">
-      <div class="end__photo" aria-hidden="true"><img src={closingImg.src} alt="" width={closingImg.options.width} height={closingImg.options.height} loading="lazy" /></div>
-      <div class="end__links">
-        <a class="under" href={`mailto:${site.email}`}>{t.menu.contact}</a>
-        <a class="under" href={substack} target="_blank" rel="noopener">{t.menu.essays}</a>
-      </div>
-      <div class="end__socials"><Socials /></div>
-      <p class="end__word" aria-hidden="true"><Wordmark text={t.wordmark} /></p>
+      <Mark name="monogram" />
+      <Socials />
     </footer>
 
     <script src="../scripts/main.ts"></script>

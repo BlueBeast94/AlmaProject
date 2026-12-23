@@ -1,4 +1,78 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const segment = (v: number, from: number, to: number) => clamp((v - from) / (to - from));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/* Hero: the letters drift apart, the sentence arrives, then the doors open. */
+const open = document.querySelector<HTMLElement>('[data-open]');
+if (open) {
+  open.querySelectorAll('.open__name .wm__g').forEach((glyph, i) => {
+    (glyph as HTMLElement).style.setProperty('--g', String(i));
+    (glyph as HTMLElement).style.setProperty('--s', i % 2 ? '1' : '-1');
+  });
+}
+if (open && !still) {
+  const stage = open.querySelector<HTMLElement>('.open__stage')!;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const range = open.offsetHeight - stage.offsetHeight;
+    const progress = clamp((scrollY - open.offsetTop) / range);
+    open.style.setProperty('--p', segment(progress, 0, 0.3).toFixed(3));
+    open.style.setProperty('--d', smooth(segment(progress, 0.42, 0.96)).toFixed(3));
+  };
+  const request = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  update();
+}
+
+/* The four panels: hover with a mouse, a real tap on touch, Tab on a keyboard. Never on a drag. */
+const rooms = [...document.querySelectorAll<HTMLButtonElement>('[data-rooms] .room')];
+const select = (room: HTMLButtonElement) => {
+  rooms.forEach((r) => {
+    r.classList.toggle('is-open', r === room);
+    r.setAttribute('aria-expanded', String(r === room));
+  });
+};
+/* Phones: glide to the tapped letter so its panel ends up centred on screen. */
+const OPEN_GROW = 7; // matches .room.is-open on phones in global.css
+const focusRoom = (room: HTMLButtonElement) => {
+  if (!matchMedia('(max-width: 760px)').matches) return;
+  const section = room.parentElement!;
+  const bar = document.querySelector<HTMLElement>('.top')!.offsetHeight;
+  const unit = section.offsetHeight / (rooms.length - 1 + OPEN_GROW);
+  const panelTop = section.getBoundingClientRect().top + scrollY + rooms.indexOf(room) * unit;
+  const panelCentre = panelTop + (OPEN_GROW * unit) / 2;
+  const screenCentre = bar + (innerHeight - bar) / 2;
+  scrollTo({ top: panelCentre - screenCentre, behavior: still ? 'auto' : 'smooth' });
+};
+rooms.forEach((room) => {
+  let startX = 0;
+  let startY = 0;
+  room.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') select(room);
+  });
+  room.addEventListener('pointerdown', (e) => {
+    startX = e.clientX;
+    startY = e.clientY;
+  });
+  room.addEventListener('click', (e) => {
+    const moved = Math.hypot(e.clientX - startX, e.clientY - startY);
+    if (e.detail === 0 || moved < 10) {
+      select(room);
+      focusRoom(room);
+    }
+  });
+  room.addEventListener('focus', () => {
+    if (room.matches(':focus-visible')) select(room);
+  });
+});
 
 /* Menu, on every screen. <dialog> supplies the focus trap, Esc and the inert page behind it. */
 const menu = document.querySelector<HTMLDialogElement>('[data-menu]');
