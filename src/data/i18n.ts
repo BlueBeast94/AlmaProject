@@ -16,7 +16,7 @@ export type Page = keyof typeof routes;
 
 const es = {
   htmlLang: 'es',
-  wordmark: 'proyecto alma',
+  wordmark: 'Proyecto ALMA',
   description:
     'Una plataforma cultural independiente que explora el vínculo entre la cultura y las ideas de la libertad.',
   ui: {
