@@ -25,12 +25,11 @@ export const gallery = [
 
 /**
  * The people shown on /about.
- * TODO: replace with the real names, photos and descriptions.
- * Put each photo in src/assets/team/ and write its file name in `photo`
- * (for example photo: 'marcos.jpg'). Without a photo, a monogram placeholder shows.
+ * Put each photo in src/assets/team/ and write its file name in `photo`.
+ * Without a photo, a monogram placeholder shows.
  */
 export const people: { name: string; photo?: string; es: string; en: string }[] = [
-  { name: 'Nombre Apellido', es: 'Breve descripción.', en: 'Short description.' },
-  { name: 'Nombre Apellido', es: 'Breve descripción.', en: 'Short description.' },
-  { name: 'Nombre Apellido', es: 'Breve descripción.', en: 'Short description.' },
+  { name: 'Agustina Sosa', photo: 'agsosa.jpeg', es: 'Founder, Directora Ejecutiva y Curadora de Proyectos', en: 'Founder, Executive Director and Project Curator' },
+  { name: 'Eloy Vera', photo: 'eloyvera.jpeg', es: 'Co-Founder, Director de Comunicación y Editor', en: 'Co-Founder, Communications Director and Editor' },
+  { name: 'Alan Francia', photo: 'alanfrancia.jpeg', es: 'Director de Estrategia y Planificación', en: 'Director of Strategy and Planning' },
 ];
